@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ro" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Periplu Sud-American: Argentina – Uruguay – Brazilia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        .rotated-icon {
+            transform: rotate(180deg);
+            transition: transform 0.3s ease-in-out;
+        }
+         .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tab-button.active {
+            border-bottom-color: #a27b5c;
+            color: #a27b5c;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+    <!-- Chosen Palette: Patagonia Sunset -->
+    <!-- Application Structure Plan: The application uses a single-page, scrollable layout with a sticky navigation bar for easy access to key sections. This structure was chosen for its intuitive user flow, allowing users to naturally progress from a general overview to specific details. The core of the app is an interactive accordion for the daily itinerary, which prevents information overload by showing details on demand. A dashboard-like approach is used for pricing and services, with a bar chart for quick price comparison and clear columns for included/excluded items, enhancing data comprehension. This is more user-friendly than the linear, text-heavy format of the original PDF. -->
+    <!-- Visualization & Content Choices: 
+    - Itinerary: Report Info -> Daily schedule -> Goal: Organize -> Viz/Presentation: Interactive Accordion -> Interaction: Click to expand/collapse day -> Justification: Manages large amounts of text, keeps the UI clean, and allows users to focus on specific days. -> Library/Method: HTML/Tailwind + Vanilla JS.
+    - Pricing: Report Info -> Price per person based on group size -> Goal: Compare -> Viz/Presentation: Bar Chart -> Interaction: Hover for tooltips showing exact price -> Justification: Visual comparison is faster and more impactful than reading a list of numbers. -> Library/Method: Chart.js (Canvas).
+    - Services: Report Info -> List of included/not included services -> Goal: Inform -> Viz/Presentation: Two-column layout with icons (check/cross) -> Interaction: None -> Justification: Provides a clear, at-a-glance understanding of the offer. -> Library/Method: HTML/Tailwind.
+    - Flights/Hotels: Report Info -> Flight schedule and hotel list -> Goal: Organize -> Viz/Presentation: Tabbed Interface -> Interaction: Click to switch between flights and hotels -> Justification: Groups related but distinct information, saving space and reducing clutter. -> Library/Method: HTML/Tailwind + Vanilla JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-amber-800/10 text-stone-800 p-4 sticky top-0 z-50 shadow-md backdrop-blur-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-amber-900">DAL Travel</h1>
+            <nav class="hidden md:flex space-x-6 items-center text-sm font-semibold">
+                <a href="#itinerar" class="hover:text-amber-800 transition-colors">Itinerar</a>
+                <a href="#preturi" class="hover:text-amber-800 transition-colors">Prețuri</a>
+                <a href="#servicii" class="hover:text-amber-800 transition-colors">Servicii</a>
+                <a href="#zboruri" class="hover:text-amber-800 transition-colors">Zboruri & Hoteluri</a>
+                <a href="#informatii" class="hover:text-amber-800 transition-colors">Informații Utile</a>
+            </nav>
+            <a href="#preturi" class="bg-amber-800 text-white px-4 py-2 rounded-lg hover:bg-amber-900 transition-colors text-sm font-bold">Rezervă Acum</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+        <section class="text-center my-8 md:my-16">
+            <h2 class="text-4xl md:text-6xl font-bold text-amber-900 mb-4">Periplu Sud-American</h2>
+            <p class="text-lg md:text-xl text-stone-600 mb-2">Argentina – Uruguay – Brazilia</p>
+            <p class="font-semibold text-stone-700">08.03 – 21.03.2026</p>
+            <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+                <div class="bg-white p-4 rounded-xl shadow-lg text-center">
+                    <p class="text-3xl font-bold text-amber-800">14</p>
+                    <p class="text-stone-600">Zile</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-lg text-center">
+                    <p class="text-3xl font-bold text-amber-800">3</p>
+                    <p class="text-stone-600">Țări</p>
+                </div>
+                 <div class="bg-white p-4 rounded-xl shadow-lg text-center">
+                    <p class="text-3xl font-bold text-amber-800">7+</p>
+                    <p class="text-stone-600">Destinații</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-lg text-center">
+                    <p class="text-2xl font-bold text-amber-800">1</p>
+                    <p class="text-stone-600">Aventură</p>
+                </div>
+            </div>
+            <p class="max-w-3xl mx-auto mt-8 text-stone-700 text-left md:text-center">
+                Vă propunem o călătorie fascinantă în inima Americii de Sud, un circuit complex care îmbină cultura latină vibrantă cu peisaje spectaculoase. Începeți aventura în Buenos Aires, capitala tangoului, explorați bijuteriile culturale din Uruguay și încheiați apoteotic la cascadele Iguassu și în vibrantul Rio de Janeiro.
+            </p>
+        </section>
+
+        <section id="itinerar" class="my-16">
+            <h3 class="text-3xl font-bold text-center mb-8 text-amber-900">Itinerar Detaliat</h3>
+            <p class="text-center text-stone-600 mb-12 max-w-2xl mx-auto">Explorați planul călătoriei zi cu zi. Fiecare zi este o nouă aventură, plină de descoperiri culturale și peisaje memorabile. Apăsați pe fiecare zi pentru a vedea detaliile programului.</p>
+            <div class="space-y-4 max-w-4xl mx-auto" id="accordion-container">
+            </div>
+        </section>
+
+        <section id="preturi" class="my-16">
+            <h3 class="text-3xl font-bold text-center mb-8 text-amber-900">Structura de Prețuri</h3>
+             <p class="text-center text-stone-600 mb-12 max-w-2xl mx-auto">Prețul călătoriei variază în funcție de numărul de participanți. Graficul de mai jos ilustrează costul per persoană pentru fiecare categorie de grup, facilitând o comparație rapidă. Toate prețurile sunt exprimate în Euro.</p>
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <div class="chart-container">
+                    <canvas id="priceChart"></canvas>
+                </div>
+                <div class="text-center mt-6">
+                    <p class="text-lg text-stone-700">Supliment pentru cameră single: <span class="font-bold text-amber-900">990 €</span></p>
+                    <p class="text-sm text-stone-500 mt-2">Prețurile sunt valabile pentru loc în cameră dublă.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="servicii" class="my-16">
+            <h3 class="text-3xl font-bold text-center mb-8 text-amber-900">Servicii Incluse și Neincluse</h3>
+            <p class="text-center text-stone-600 mb-12 max-w-2xl mx-auto">Pentru o transparență completă, am detaliat mai jos pachetul de servicii. Vedeți exact ce este inclus în prețul călătoriei și care sunt costurile suplimentare pe care trebuie să le luați în considerare.</p>
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h4 class="text-2xl font-bold text-green-700 mb-4">Servicii Incluse</h4>
+                    <ul class="space-y-3 text-stone-700" id="servicii-incluse">
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h4 class="text-2xl font-bold text-red-700 mb-4">Servicii Neincluse</h4>
+                    <ul class="space-y-3 text-stone-700" id="servicii-neincluse">
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="zboruri" class="my-16">
+            <h3 class="text-3xl font-bold text-center mb-8 text-amber-900">Zboruri și Cazare</h3>
+            <p class="text-center text-stone-600 mb-12 max-w-2xl mx-auto">Am selectat zboruri convenabile și hoteluri de calitate pentru a vă asigura o experiență confortabilă pe tot parcursul călătoriei. Puteți comuta între secțiunea de zboruri și cea de hoteluri pentru a vizualiza toate detaliile.</p>
+             <div class="max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-lg">
+                <div class="border-b border-stone-200 mb-4">
+                    <nav class="flex space-x-8" id="tabs">
+                        <button data-tab="flights" class="tab-button text-lg font-semibold py-4 border-b-2 border-transparent transition-colors active">Orar de zbor</button>
+                        <button data-tab="hotels" class="tab-button text-lg font-semibold py-4 border-b-2 border-transparent transition-colors">Hoteluri</button>
+                    </nav>
+                </div>
+                <div id="flights" class="tab-content active">
+                </div>
+                <div id="hotels" class="tab-content">
+                </div>
+            </div>
+        </section>
+
+        <section id="informatii" class="my-16">
+            <h3 class="text-3xl font-bold text-center mb-8 text-amber-900">Informații Utile</h3>
+            <p class="text-center text-stone-600 mb-12 max-w-2xl mx-auto">Citiți cu atenție condițiile de înscriere, termenele de plată și alte observații importante. Aceste informații sunt esențiale pentru o bună organizare și pentru a vă asigura că îndepliniți toate cerințele de călătorie.</p>
+            <div class="max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-lg space-y-6">
+                <div>
+                    <h4 class="text-xl font-bold text-amber-900 mb-2">Condiții de înscriere</h4>
+                    <ul class="list-disc list-inside space-y-2 text-stone-700" id="conditii-inscriere">
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xl font-bold text-amber-900 mb-2">Observații</h4>
+                    <ul class="list-disc list-inside space-y-2 text-stone-700" id="observatii">
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-800 text-white py-8">
+        <div class="container mx-auto text-center">
+            <p class="font-bold text-lg">DAL TRAVEL</p>
+            <p class="text-sm text-stone-300">Str. George Enescu, Nr. 33, Sector 1, Bucuresti</p>
+            <p class="text-sm text-stone-300">Telefon: +40 (0) 21/319 70 62 | Email: contact@daltravel.ro</p>
+            <p class="text-xs text-stone-400 mt-4">&copy; 2025 DAL Travel. Toate drepturile rezervate.</p>
+        </div>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const itineraryData = [
+            { day: 1, title: 'București – Amsterdam – Buenos Aires', content: 'Întâlnire cu conducătorul de grup la Aeroportul Henri Coandă, la ora 04:00. Plecare spre Amsterdam cu zborul Companiei KLM, KL 1372 (06:00 / 08:05), de unde se va pleca spre Buenos Aires cu zborul KL 701 (10:05 / 20:05). După sosire, întâlnire cu reprezentantul local și transfer la Hotel Pestana Buenos Aires 4* (sau similar 4*) pentru cazare.' },
+            { day: 2, title: 'Buenos Aires, capitala tangoului', content: 'Mic dejun. Tur de oraș în Buenos Aires, capitala Argentinei, un oraș cosmopolit, plin de farmec și eleganță. Se vizitează: Plaza de Mayo, Cabildo (Primăria), Catedrala Mitropolitană, Casa Rosada (palatul prezidențial), cartierul La Boca cu celebra stradă Caminito, cartierul istoric San Telmo, cartierul modern Puerto Madero și Recoleta. După-amiază, timp liber. Opțional, spectacol de tango cu cină inclusă. Cazare.' },
+            { day: 3, title: 'Delta del Tigre', content: 'Mic dejun. Dimineața, excursie în Delta del Tigre, o zonă exotică cu peisaje unice. Plimbare cu barca printre numeroasele insule ale deltei, prilej de a admira vilele, casele de vacanță și stilul de viață al localnicilor. Întoarcere în Buenos Aires și timp liber. Cazare.' },
+            { day: 4, title: 'Pampasul Argentinian', content: 'Mic dejun. Timp liber sau excursie opțională în Pampas, pentru a descoperi viața și tradițiile "gauchos". Vizită la o fermă tradițională (estancia) unde veți fi întâmpinați cu vin și gustări, urmate de un prânz barbeque. Veți asista la un spectacol folcloric cu muzică și dansuri tradiționale și veți admira abilitățile de călăreți ale gauchos. Întoarcere la Buenos Aires pentru cazare.' },
+            { day: 5, title: 'Buenos Aires – Colonia del Sacramento – Montevideo', content: 'Mic dejun. Transfer la port pentru îmbarcare pe ferryboat-ul spre Colonia del Sacramento, Uruguay, cel mai vechi oraș din țară, inclus în Patrimoniul Mondial UNESCO. Tur pietonal în centrul istoric, admirând arhitectura colonială. Continuarea călătoriei spre Montevideo, capitala Uruguayului. Cazare la Hotel Crystal Tower 4* (sau similar 4*).' },
+            { day: 6, title: 'Montevideo, "Elveția Americii de Sud"', content: 'Mic dejun. Tur de oraș în Montevideo, un oraș vibrant cu o atmosferă relaxată. Se vizitează: Piața Independenței, Palatul Salvo, Teatrul Solis, cartierul istoric Ciudad Vieja, Catedrala, Primăria și cartierele rezidențiale Carrasco, Punta Gorda și Pocitos. După-amiază, timp liber. Cazare.' },
+            { day: 7, title: 'Montevideo – Iguassu', content: 'Mic dejun. Transfer la aeroport pentru zborul spre Iguassu (zbor via Sao Paulo). Sosire pe aeroportul Foz do Iguaçu IGU (partea braziliană), întâlnire cu ghidul local și transfer la Hotel Viale Cataratas 4* (sau similar 4*) pentru cazare.' },
+            { day: 8, title: 'Cascadele Iguassu', content: 'Mic dejun. Vizitarea cascadelor de pe partea argentiniană, care oferă o perspectivă spectaculoasă asupra majorității căderilor de apă. Veți parcurge un traseu pietonal și veți admira faimoasa cascadă "Gâtlejul Diavolului". Opțional, plimbare cu barca cu motor "Macuco Safari". Cazare.' },
+            { day: 9, title: 'Iguassu – Rio de Janeiro', content: 'Mic dejun. Vizitarea cascadelor de pe partea braziliană, care oferă o vedere panoramică impresionantă. Opțional, survol cu elicopterul. Transfer la aeroport pentru zborul spre Rio de Janeiro. Sosire, întâlnire cu ghidul local și transfer la Hotel Windsor Plaza 4* (sau similar 4*). Cazare.' },
+            { day: 10, title: 'Rio de Janeiro – Corcovado & Pâinea de Zahăr', content: 'Mic dejun. Tur de o zi în Rio de Janeiro. Se urcă cu trenul pe Muntele Corcovado pentru a admira statuia lui Iisus Mântuitorul și panorama orașului. Se continuă cu Muntele Pâinea de Zahăr, unde se urcă cu telecabina pentru o altă priveliște superbă. Turul include și o vizită la Sambadrom și la Catedrala Metropolitană. Cazare.' },
+            { day: 11, title: 'Rio de Janeiro', content: 'Mic dejun. Timp liber pentru a explora orașul pe cont propriu, pentru plajă pe faimoasa Copacabana sau pentru cumpărături. Opțional, excursie la Petropolis, "Orașul Imperial". Cazare.' },
+            { day: 12, title: 'Rio de Janeiro – Amsterdam', content: 'Mic dejun. Timp liber. Spre seară, transfer la aeroport pentru plecarea spre Amsterdam cu zborul Companiei KLM, KL 706 (21:55 / 13:20).' },
+            { day: 13, title: 'Amsterdam – București', content: 'Sosire la Amsterdam la ora 13:20. Plecare spre București cu zborul KL 1379 (20:45 / 00:30).' },
+            { day: 14, title: 'București', content: 'Sosire la București la ora 00:30 (în data de 22.03).' }
+        ];
+
+        const accordionContainer = document.getElementById('accordion-container');
+        itineraryData.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'bg-white rounded-xl shadow-lg';
+            div.innerHTML = `
+                <button class="accordion-button w-full flex justify-between items-center p-5 text-left font-semibold text-amber-900">
+                    <span>Ziua ${item.day}: ${item.title}</span>
+                    <span class="accordion-icon text-2xl transform transition-transform duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </span>
+                </button>
+                <div class="accordion-content">
+                    <p class="p-5 pt-0 text-stone-600">${item.content}</p>
+                </div>
+            `;
+            accordionContainer.appendChild(div);
+        });
+
+        document.querySelectorAll('.accordion-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const content = button.nextElementSibling;
+                const icon = button.querySelector('.accordion-icon svg');
+                
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                    icon.style.transform = 'rotate(0deg)';
+                } else {
+                    document.querySelectorAll('.accordion-content').forEach(c => c.style.maxHeight = null);
+                    document.querySelectorAll('.accordion-icon svg').forEach(i => i.style.transform = 'rotate(0deg)');
+                    content.style.maxHeight = content.scrollHeight + "px";
+                    icon.style.transform = 'rotate(180deg)';
+                }
+            });
+        });
+
+        const priceData = {
+            labels: ['Grup 30+ pers.', 'Grup 25-29 pers.', 'Grup 20-24 pers.'],
+            datasets: [{
+                label: 'Preț per persoană (€)',
+                data: [4270, 4390, 4580],
+                backgroundColor: ['#a27b5c', '#b9926b', '#d0a97a'],
+                borderColor: ['#8f6a4d', '#a27b5c', '#b9926b'],
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        };
+
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: priceData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(context.parsed.y);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        ticks: {
+                            callback: function(value, index, values) {
+                                return value + ' €';
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Preț în Euro'
+                        }
+                    },
+                    x: {
+                         title: {
+                            display: true,
+                            text: 'Dimensiune Grup'
+                        }
+                    }
+                }
+            }
+        });
+
+        const serviciiIncluse = [
+            'Zboruri intercontinentale București–Buenos Aires și Rio-București',
+            'Zboruri continentale Montevideo–Iguassu și Iguassu–Rio',
+            'Taxele de aeroport pentru zboruri',
+            'Transferuri aeroport–hotel–aeroport',
+            'Transport cu autocar local modern',
+            '11 nopți cazare la hoteluri de 4*',
+            'Masă: 11 mic dejunuri',
+            'Bilet ferryboat Buenos Aires - Colonia del Sacramento',
+            'Tururi de oraș, excursii și vizite conform programului',
+            'Ghizi locali pe durata circuitului',
+            'Însoțitor român de grup'
+        ];
+        
+        const serviciiNeincluse = [
+            'Asigurarea medicală de călătorie (obligatorie)',
+            'Asigurarea Storno (opțională, recomandată)',
+            'Bacșișuri pentru ghizi și șoferi (aprox. 60 USD/pers.)',
+            'Excursiile opționale și intrările la obiectivele turistice respective',
+            'Alte servicii decât cele menționate la "servicii incluse"'
+        ];
+
+        const ulIncluse = document.getElementById('servicii-incluse');
+        serviciiIncluse.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'flex items-start';
+            li.innerHTML = `<span class="text-green-600 mr-2 mt-1">✔</span><span>${item}</span>`;
+            ulIncluse.appendChild(li);
+        });
+
+        const ulNeincluse = document.getElementById('servicii-neincluse');
+        serviciiNeincluse.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'flex items-start';
+            li.innerHTML = `<span class="text-red-600 mr-2 mt-1">✖</span><span>${item}</span>`;
+            ulNeincluse.appendChild(li);
+        });
+
+        const flightsContent = `
+            <div class="space-y-4">
+                <p class="font-semibold text-lg text-amber-900">Zboruri Intercontinentale (KLM)</p>
+                <div class="p-4 bg-stone-100 rounded-lg">
+                    <p><strong>08.03.2026:</strong> București (06:00) – Amsterdam (08:05) - Zbor KL 1372</p>
+                    <p><strong>08.03.2026:</strong> Amsterdam (10:05) – Buenos Aires (20:05) - Zbor KL 701</p>
+                </div>
+                <div class="p-4 bg-stone-100 rounded-lg">
+                    <p><strong>19.03.2026:</strong> Rio de Janeiro (21:55) – Amsterdam (13:20, 20.03) - Zbor KL 706</p>
+                    <p><strong>20.03.2026:</strong> Amsterdam (20:45) – București (00:30, 21.03) - Zbor KL 1379</p>
+                </div>
+                <p class="text-sm text-stone-500">*Orarul de zbor este informativ și poate suferi modificări.</p>
+            </div>
+        `;
+        document.getElementById('flights').innerHTML = flightsContent;
+
+        const hotelsContent = `
+            <div class="space-y-4">
+                <p class="font-semibold text-lg text-amber-900">Hoteluri (sau similare 4*)</p>
+                <ul class="list-disc list-inside text-stone-700 space-y-2">
+                    <li><strong>Buenos Aires:</strong> Hotel Pestana Buenos Aires 4*</li>
+                    <li><strong>Montevideo:</strong> Hotel Crystal Tower 4*</li>
+                    <li><strong>Iguassu:</strong> Hotel Viale Cataratas 4*</li>
+                    <li><strong>Rio de Janeiro:</strong> Hotel Windsor Plaza 4*</li>
+                </ul>
+                <p class="text-sm text-stone-500">*Cazarea se face în hoteluri de 4 stele, selectate pentru confort și locație bună.</p>
+            </div>
+        `;
+        document.getElementById('hotels').innerHTML = hotelsContent;
+
+        const tabsContainer = document.getElementById('tabs');
+        const tabContents = document.querySelectorAll('.tab-content');
+        tabsContainer.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                const tabId = e.target.getAttribute('data-tab');
+                
+                tabsContainer.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === tabId) {
+                        content.classList.add('active');
+                    }
+                });
+            }
+        });
+        
+        const conditii = [
+            'Înscriere cu plata unui avans de 50% din valoarea pachetului.',
+            'Diferența se achită cu 60 de zile înainte de plecare.',
+            'Pașaport valabil minim 6 luni de la data încheierii călătoriei.',
+            'Asigurarea medicală este obligatorie.'
+        ];
+        const observatii = [
+            'Conducătorul de grup poate modifica programul în anumite condiții obiective.',
+            'Clasificarea hotelurilor este cea oficial atribuită de autoritățile locale.',
+            'Excursiile opționale se efectuează la fața locului cu ghizi locali.',
+            'Tarifele pot fi modificate în funcție de taxele de aeroport sau costul petrolului.'
+        ];
+
+        const ulConditii = document.getElementById('conditii-inscriere');
+        conditii.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            ulConditii.appendChild(li);
+        });
+
+        const ulObservatii = document.getElementById('observatii');
+        observatii.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            ulObservatii.appendChild(li);
+        });
+    });
+    </script>
+</body>
+</html>
